@@ -16,6 +16,7 @@ desktop/*.log
 
 # Go binaries / temp
 estudio-biblico
+api
 *.exe
 *.dll
 *.so
@@ -28,3 +29,8 @@ estudio-biblico
 Thumbs.db
 .idea/
 .vscode/
+
+# Packaging temporary/generated snapshots
+packaging/deb/.work/
+packaging/arch/src/repo/
+packaging/arch/*.pkg.tar.zst

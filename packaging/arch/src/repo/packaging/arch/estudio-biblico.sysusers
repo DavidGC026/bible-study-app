@@ -1,2 +1,0 @@
-# sysusers.d — usuario para systemd estudio-biblico.service
-u estudio-biblico - "Estudio Bíblico server" /var/lib/estudio-biblico /usr/bin/nologin
