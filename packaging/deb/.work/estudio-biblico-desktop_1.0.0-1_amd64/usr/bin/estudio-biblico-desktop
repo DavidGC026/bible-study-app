@@ -1,0 +1,35 @@
+#!/bin/bash
+set -euo pipefail
+
+resolve_electron() {
+  local candidates=(
+    "${ESTUDIO_ELECTRON_BIN:-}"
+    electron
+    electron25
+    electron24
+    electron23
+    electron22
+  )
+
+  local bin=""
+  for c in "${candidates[@]}"; do
+    [[ -n "$c" ]] || continue
+    if command -v "$c" >/dev/null 2>&1; then
+      bin="$c"
+      break
+    fi
+  done
+
+  if [[ -z "$bin" ]]; then
+    cat >&2 <<'EOF'
+estudio-biblico-desktop: no se encontró Electron en el sistema.
+Instala Electron o define ESTUDIO_ELECTRON_BIN con la ruta/binario.
+EOF
+    exit 1
+  fi
+
+  echo "$bin"
+}
+
+ELECTRON_BIN="$(resolve_electron)"
+exec "$ELECTRON_BIN" /usr/share/estudio-biblico-desktop "$@"

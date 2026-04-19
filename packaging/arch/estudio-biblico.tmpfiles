@@ -1,0 +1,3 @@
+# Directorios de datos del servicio
+d /var/lib/estudio-biblico 0750 estudio-biblico estudio-biblico -
+d /var/lib/estudio-biblico/uploads 0750 estudio-biblico estudio-biblico -

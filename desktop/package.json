@@ -1,0 +1,75 @@
+{
+  "name": "estudio-biblico-desktop",
+  "private": true,
+  "version": "1.0.8",
+  "description": "Aplicación de escritorio Estudio Bíblico (Electron empaquetado)",
+  "homepage": "https://bible.dvguzman.com",
+  "author": {
+    "name": "Estudio Bíblico",
+    "email": "noreply@dvguzman.com"
+  },
+  "main": "main.cjs",
+  "scripts": {
+    "start": "electron .",
+    "dist:deb": "electron-builder --linux deb"
+  },
+  "devDependencies": {
+    "electron": "^33.2.0",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "com.dvguzman.estudio-biblico",
+    "productName": "Estudio Bíblico",
+    "asar": true,
+    "files": [
+      "main.cjs",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "../frontend/dist-desktop",
+        "to": "web",
+        "filter": ["**/*"]
+      }
+    ],
+    "directories": {
+      "output": "../packaging/deb/out"
+    },
+    "linux": {
+      "target": [
+        {
+          "target": "deb",
+          "arch": ["x64"]
+        }
+      ],
+      "category": "Education",
+      "synopsis": "Lectura bíblica, grupos, notas y música",
+      "description": "Aplicación de escritorio para lectura bíblica con grupos de estudio, notas, resaltados y música.",
+      "executableName": "estudio-biblico-desktop",
+      "icon": "icons",
+      "desktop": {
+        "entry": {
+          "Name": "Estudio Bíblico",
+          "Comment": "Lectura de la Biblia, grupos, notas y música",
+          "Categories": "Education;Office;",
+          "Keywords": "bible;biblia;study;estudio;",
+          "Terminal": "false"
+        }
+      }
+    },
+    "deb": {
+      "maintainer": "Estudio Bíblico <noreply@dvguzman.com>",
+      "depends": [
+        "libgtk-3-0",
+        "libnotify4",
+        "libnss3",
+        "libxss1",
+        "libxtst6",
+        "xdg-utils",
+        "libatspi2.0-0",
+        "libuuid1",
+        "libsecret-1-0"
+      ]
+    }
+  }
+}

@@ -1,0 +1,89 @@
+# Maintainer: David (Estudio Bíblico)
+# Construye desde la raíz del monorepo: cd packaging/arch && makepkg -f
+
+pkgname=estudio-biblico
+pkgver=1.0.0
+pkgrel=6
+pkgdesc='Lectura bíblica (RVR1960), grupos, notas, música — API Go, SPA Vite y escritorio Electron'
+arch=('x86_64' 'aarch64')
+url='https://github.com/dvguzman/bible-study-app'
+license=('MIT')
+install=estudio-biblico.install
+backup=('etc/estudio-biblico/server.conf')
+makedepends=('go' 'npm')
+depends=('glibc')
+optdepends=(
+  'electron: ventana de escritorio (comando estudio-biblico-desktop)'
+  'postgresql: base de datos para servidor local (systemctl)'
+)
+options=('!debug')
+
+# Fuentes locales: se copian en prepare() desde la raíz del repositorio
+source=()
+sha256sums=()
+
+prepare() {
+  local root="$startdir/../.."
+  [[ -f "$root/go.mod" && -f "$root/frontend/package.json" ]] || {
+    echo "Ejecuta makepkg desde packaging/arch con el árbol completo del proyecto (falta go.mod o frontend)." >&2
+    return 1
+  }
+  mkdir -p "$srcdir/repo"
+  rsync -a --delete \
+    --exclude 'node_modules' \
+    --exclude 'frontend/node_modules' \
+    --exclude '.git' \
+    --exclude 'packaging/arch/pkg' \
+    --exclude 'packaging/arch/src' \
+    --exclude '*.pkg.tar.zst' \
+    --exclude '*.pkg.tar.zst.sig' \
+    "$root/" "$srcdir/repo/"
+}
+
+build() {
+  export CGO_ENABLED=0
+  cd "$srcdir/repo"
+  go build -buildmode=pie -trimpath -ldflags="-s -w" -o estudio-biblico ./cmd/api
+
+  cd "$srcdir/repo/frontend"
+  npm ci --no-audit --no-fund
+  npm run build
+}
+
+package() {
+  cd "$srcdir/repo"
+
+  install -Dm755 estudio-biblico "$pkgdir/usr/bin/estudio-biblico"
+
+  install -dm755 "$pkgdir/usr/share/estudio-biblico/web"
+  cp -a frontend/dist/. "$pkgdir/usr/share/estudio-biblico/web/"
+
+  install -Dm644 deployments/schema.sql "$pkgdir/usr/share/estudio-biblico/sql/schema.sql"
+  install -Dm644 externos/bible_pg.sql "$pkgdir/usr/share/estudio-biblico/sql/bible_pg.sql"
+  local m
+  for m in deployments/migrations/*.sql; do
+    [[ -f "$m" ]] || continue
+    install -Dm644 "$m" "$pkgdir/usr/share/estudio-biblico/sql/migrations/${m##*/}"
+  done
+
+  install -Dm644 "$startdir/server.conf" "$pkgdir/etc/estudio-biblico/server.conf"
+  install -Dm644 "$startdir/desktop.conf.example" "$pkgdir/etc/estudio-biblico/desktop.conf.example"
+
+  install -dm755 "$pkgdir/usr/share/estudio-biblico-desktop"
+  install -Dm644 desktop/main.cjs "$pkgdir/usr/share/estudio-biblico-desktop/main.cjs"
+  install -Dm644 desktop/package.json "$pkgdir/usr/share/estudio-biblico-desktop/package.json"
+
+  install -Dm755 "$startdir/estudio-biblico-desktop.sh" "$pkgdir/usr/bin/estudio-biblico-desktop"
+
+  install -Dm644 desktop/estudio-biblico.desktop "$pkgdir/usr/share/applications/estudio-biblico.desktop"
+
+  install -Dm644 frontend/public/icons.svg "$pkgdir/usr/share/icons/hicolor/scalable/apps/estudio-biblico.svg"
+  install -Dm644 frontend/public/icons.svg "$pkgdir/usr/share/pixmaps/estudio-biblico.svg"
+
+  install -Dm644 "$startdir/estudio-biblico.service" "$pkgdir/usr/lib/systemd/system/estudio-biblico.service"
+  install -Dm644 "$startdir/estudio-biblico.sysusers" "$pkgdir/usr/lib/sysusers.d/estudio-biblico.conf"
+  install -Dm644 "$startdir/estudio-biblico.tmpfiles" "$pkgdir/usr/lib/tmpfiles.d/estudio-biblico.conf"
+
+  install -Dm644 "$startdir/README.ARCHLINUX.md" "$pkgdir/usr/share/doc/$pkgname/README.ARCHLINUX.md"
+  install -Dm644 "$startdir/LICENSE" "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}

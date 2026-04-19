@@ -1,0 +1,24 @@
+# Frontend (Vite)
+FROM node:20-alpine AS frontend
+WORKDIR /app
+COPY frontend/package.json frontend/package-lock.json ./
+RUN npm ci
+COPY frontend/ ./
+RUN npm run build
+
+# Backend (Go)
+FROM golang:1.21-alpine AS builder
+RUN apk add --no-cache git
+WORKDIR /app
+COPY . .
+RUN go mod tidy
+RUN CGO_ENABLED=0 GOOS=linux go build -o /app/bible-backend ./cmd/api
+
+# Imagen final: binario + estáticos (misma URL sirve API y SPA)
+FROM gcr.io/distroless/static-debian11
+WORKDIR /
+COPY --from=builder /app/bible-backend /bible-backend
+COPY --from=frontend /app/dist /web
+ENV WEB_DIR=/web
+EXPOSE 8080
+CMD ["/bible-backend"]

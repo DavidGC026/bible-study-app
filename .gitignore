@@ -1,0 +1,30 @@
+.env
+.env.*
+!.env.example
+
+# Node / frontend / desktop
+**/node_modules/
+**/dist/
+**/dist-desktop/
+**/.vite/
+**/coverage/
+
+# Electron / packaging outputs
+packaging/deb/out/
+desktop/release/
+desktop/*.log
+
+# Go binaries / temp
+estudio-biblico
+*.exe
+*.dll
+*.so
+*.dylib
+*.test
+*.out
+
+# Editor / OS
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

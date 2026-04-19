@@ -1,0 +1,15 @@
+[Unit]
+Description=Estudio Bíblico — API y archivos estáticos
+After=network-online.target postgresql.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=estudio-biblico
+Group=estudio-biblico
+EnvironmentFile=-/etc/estudio-biblico/server.conf
+ExecStart=/usr/bin/estudio-biblico
+Restart=on-failure
+
+[Install]
+WantedBy=multi-user.target

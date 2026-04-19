@@ -1,0 +1,8 @@
+# /etc/estudio-biblico/desktop.conf (copiar desde desktop.conf.example si lo necesitas)
+# Por defecto el escritorio abre la instancia remota configurada en main.cjs.
+#
+# USE_LOCAL_SERVER=0  → solo ventana contra REMOTE_URL (por defecto bible.dvguzman.com)
+# USE_LOCAL_SERVER=1  → arranca /usr/bin/estudio-biblico en un puerto local (requiere PostgreSQL + server.conf)
+
+USE_LOCAL_SERVER=0
+#REMOTE_URL=https://bible.dvguzman.com
